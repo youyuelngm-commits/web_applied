@@ -7,63 +7,100 @@ const BALL_COUNT = 5;    // 1本の火の玉の数
 const BALL_GAP = 20;     // 火の玉の間（px）
 const BALL_SIZE = 14;    // 火の玉の大きさ（当たり判定は四角）
 
-// ① 作る：中心・今の角度・回る速さ（ラジアン/秒）
-function createBar(cx, cy, speed) {
-  return { cx: cx, cy: cy, angle: 0, speed: speed };
+// 振り子のように揺れるトゲの玉：作る・入れる・動かす・描く
+//持つもの:振り子の支点となる中心の位置、紐の長さ、揺れの振れ幅、揺れの速さ、今の角度と時間を持つ
+//毎回どう変えるか:時間を進めて揺れの角度を往復させる
+//どう描くか:中心から紐の長さと今の角度をもとにトゲの玉の位置を求めて、トゲの玉を描く
+
+const PENDULUM_SIZE = 18;   // トゲの玉の当たり判定サイズ（px）
+
+// ① 作る：支点(cx, cy)・紐の長さ(length)・振れ幅(swing)・速さ(speed)
+function createPendulum(cx, cy, length, swing, speed) {
+  return {
+    cx: cx,
+    cy: cy,
+    length: length,
+    swing: swing,     // 揺れる角度の幅（ラジアン）
+    speed: speed,     // 揺れる速さ
+    time: 0,          // 経過時間
+    angle: Math.PI / 2 // 最初は真下向き
+  };
 }
 
 // ② 入れる
-let bars = [];
+let pendulums = [];
 
 // 最初の値（★ main.js の resetGame から呼ばれる）
 function resetBars() {
-  bars = [];
-  bars.push(createBar(320, 190, 1.5));
+  pendulums = [];
+  pendulums.push(createPendulum(320, 60, 140, 0.8, 2.2));
 }
 
-// 1本の火の玉の場所を、四角（x・y・w・h）の配列にして返す（９-３の式）
-function ballsOf(bar) {
-  const balls = [];
-  for (let i = 1; i <= BALL_COUNT; i++) {
-    const dist = i * BALL_GAP;
-    const x = bar.cx + Math.cos(bar.angle) * dist;
-    const y = bar.cy + Math.sin(bar.angle) * dist;
-    balls.push({ x: x - BALL_SIZE / 2, y: y - BALL_SIZE / 2, w: BALL_SIZE, h: BALL_SIZE });
-  }
-  return balls;
+// トゲの玉の位置を、当たり判定用の四角（x・y・w・h）にして返す
+function spikeBallOf(p) {
+  const x = p.cx + Math.cos(p.angle) * p.length;
+  const y = p.cy + Math.sin(p.angle) * p.length;
+  return {
+    x: x - PENDULUM_SIZE / 2,
+    y: y - PENDULUM_SIZE / 2,
+    w: PENDULUM_SIZE,
+    h: PENDULUM_SIZE
+  };
 }
 
-// ③ 動かす
+// ③ 動かす：時間を進めて、真下（Math.PI / 2）を中心に左右へ揺らす
 function updateBars(dt) {
-  for (const bar of bars) {
-    bar.angle = bar.angle + bar.speed * dt;
+  for (const p of pendulums) {
+    p.time = p.time + dt;
+    p.angle = Math.PI / 2 + Math.sin(p.time * p.speed) * p.swing;
   }
 }
 
-// 当たったら HP を減らす（８-１と同じ：当たらない時間の間は減らさない）
+// 当たったら HP を減らす
 function collideWithBars() {
   if (player.hitTimer > 0) {
     return;
   }
-  for (const bar of bars) {
-    for (const ball of ballsOf(bar)) {
-      if (aabb(player, ball)) {
-        player.hp = player.hp - 1;      // ★ player.js の値を書き換える
-        player.hitTimer = HIT_TIME;
-        return;
-      }
+  for (const p of pendulums) {
+    const ball = spikeBallOf(p);
+    if (aabb(player, ball)) {
+      player.hp = player.hp - 1;
+      player.hitTimer = HIT_TIME;
+      return;
     }
   }
 }
 
-// ④ 描く
+// ④ 描く：支点・紐・トゲの玉を描く
 function drawBars() {
-  for (const bar of bars) {
+  for (const p of pendulums) {
+    const ball = spikeBallOf(p);
+    const bx = ball.x + ball.w / 2;
+    const by = ball.y + ball.h / 2;
+
+    // 紐
+    ctx.strokeStyle = "#94a3b8";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(p.cx, p.cy);
+    ctx.lineTo(bx, by);
+    ctx.stroke();
+
+    // 支点
     ctx.fillStyle = "#64748b";
-    ctx.fillRect(bar.cx - 5, bar.cy - 5, 10, 10);
-    ctx.fillStyle = "#f97316";
-    for (const ball of ballsOf(bar)) {
-      ctx.fillRect(ball.x, ball.y, ball.w, ball.h);
-    }
+    ctx.fillRect(p.cx - 5, p.cy - 5, 10, 10);
+
+    // トゲの玉（ベース＋十字/斜めのトゲ）
+    ctx.fillStyle = "#f43f5e";
+    ctx.fillRect(ball.x, ball.y, ball.w, ball.h);
+
+    ctx.strokeStyle = "#fda4af";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(bx - 12, by);
+    ctx.lineTo(bx + 12, by);
+    ctx.moveTo(bx, by - 12);
+    ctx.lineTo(bx, by + 12);
+    ctx.stroke();
   }
 }
