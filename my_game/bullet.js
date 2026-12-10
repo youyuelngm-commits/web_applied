@@ -4,7 +4,6 @@
 // 毎回どう変えるか：shoot・updateBullets・collideBullets
 // どう描くか：drawBullets
 
-
 const BULLET_SPEED = 500;     // 弾の速さ（px/秒）
 const BULLET_SIZE = 8;
 const SHOOT_TIME = 0.25;      // 次に撃てるまでの時間（秒）
