@@ -123,8 +123,8 @@ function updateBullets(dt) {
     b.x = b.baseX - b.dirY * offset;
     b.y = b.baseY + b.dirX * offset;
 
-    if (b.x < -20 || b.x > canvas.width + 20 || b.y < -20 || b.y > canvas.height + 20) {
-      b.alive = false;   // 画面の外
+    if (b.x < camera.x - 20 || b.x > camera.x + canvas.width + 20 || b.y < -20 || b.y > canvas.height + 20) {
+      b.alive = false;   // 画面の外（横はカメラから見る）（１１-５）
     }
   }
   bullets = bullets.filter((b) => b.alive);

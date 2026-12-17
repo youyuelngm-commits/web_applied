@@ -42,8 +42,8 @@ function spawnEnemies(dt) {
       let enemy;
       let fromLeft = Math.random() < 0.5;
 
-      // 出現位置と移動方向
-      let x = fromLeft ? 0 : canvas.width - 32;
+      // 出現位置と移動方向（今見えている画面の左端・右端から出す）（１１-５）
+      let x = fromLeft ? camera.x : camera.x + canvas.width - 32;
       let vx = fromLeft ? 100 : -100;
 
       // 5種類からランダムに選ぶ
@@ -108,7 +108,7 @@ function updateEnemies(dt) {
       canMove = enemy.moving;         // ★ 追加：moving の状態を反映する
     }
 
-        // ランダムに跳ぶ敵
+    // ランダムに跳ぶ敵
     if (enemy.type === "jumper") {
 
       // ジャンプまでの時間
@@ -120,7 +120,7 @@ function updateEnemies(dt) {
         enemy.nextJump = 1 + Math.random() * 2;
       }
 
-       // 重力で落下
+      // 重力で落下
       enemy.vy += 900 * dt;
       enemy.y += enemy.vy * dt;
 
@@ -154,8 +154,8 @@ function updateEnemies(dt) {
         enemy.x = 0;
         enemy.vx = -enemy.vx;
       }
-      if (enemy.x + enemy.w > canvas.width) {
-        enemy.x = canvas.width - enemy.w;
+      if (enemy.x + enemy.w > STAGE_W) {      // ステージの右の端（１１-５）
+        enemy.x = STAGE_W - enemy.w;
         enemy.vx = -enemy.vx;
       }
     }                                 // ★ 変更：if (canMove) の閉じカッコ
