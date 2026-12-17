@@ -130,10 +130,10 @@ function draw() {
     ctx.fillRect(b.x, b.y, b.w, b.h);
   }
 
+  ctx.restore();                     // ずらすのをやめる（ここから下は画面の位置）
+
   ctx.fillStyle = "#7ef5e1";
   ctx.fillRect(player.x, player.y, player.w, player.h);
-
-  ctx.restore();                     // ずらすのをやめる（ここから下は画面の位置）
 
   ctx.fillStyle = "#e8eeff";
   ctx.font = "14px monospace";
