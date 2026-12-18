@@ -175,6 +175,15 @@ function updatePlayer(dt) {
     ctx.font = "14px monospace";
   }
 
+  // 敵と弾の数を画面に固定して表示
+  function drawEnemyBulletInfo() {
+    ctx.fillStyle = "#e8eeff";
+    ctx.font = "14px monospace";
+
+    ctx.fillText("敵 = " + enemies.length, 10, 40);
+    ctx.fillText("弾 = " + bullets.length, 10, 60);
+  }
+
 // 砲身を描く：照準の向きに回して描く（９-６）（★ main.js の draw から呼ばれる）
 function drawCannon() {
   ctx.save();                                                       // 道具の今の状態を覚えておく

@@ -13,22 +13,17 @@ let nextSpawn = 0.5;    // 次の敵を出すまでの時間（秒）
 // 最初の敵を入れ直す（★ main.js の resetGame から呼ばれる）
 function resetEnemies() {
   enemies = [];
-  enemies.push(createEnemy(200, 80));
-  enemies.push(createEnemy(380, -120));
-  enemies.push(createEnemy(540, 60));
-  // ↑ 授業でくじの敵を足した人は、その行（const special = … から enemies.push(special); まで）もここへ
 
-  // 止まって動く敵
-  const stopperEnemy = createEnemy(450, 90);
-  stopperEnemy.type = "stopper";
-  stopperEnemy.timer = 0;
-  stopperEnemy.moving = true;
-  enemies.push(stopperEnemy);
+  const positions = objectsOf("E");
+
+  for (const pos of positions) {
+    const enemy = createEnemy(pos.x, 80);
+    enemies.push(enemy);
+  }
 
   spawnTimer = 0;
   nextSpawn = 2;
 }
-
 
 
 // 敵を時間で出す（タイマーの形・くり返す）

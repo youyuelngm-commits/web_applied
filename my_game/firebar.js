@@ -33,7 +33,20 @@ let pendulums = [];
 // 最初の値（★ main.js の resetGame から呼ばれる）
 function resetBars() {
   pendulums = [];
-  pendulums.push(createPendulum(320, 60, 140, 0.8, 2.2));
+
+  const positions = objectsOf("F");
+
+  for (const pos of positions) {
+    pendulums.push(
+      createPendulum(
+        pos.x + TILE / 2,
+        pos.y,
+        140,
+        0.8,
+        2.2
+      )
+    );
+  }
 }
 
 // トゲの玉の位置を、当たり判定用の四角（x・y・w・h）にして返す
