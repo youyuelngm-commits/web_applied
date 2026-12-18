@@ -105,6 +105,12 @@ function updatePlayer(dt) {
   if (keys["ArrowLeft"]) {
     player.vx = -MOVE_SPEED;
   }
+  if (keys["KeyD"]) {
+    player.vx = MOVE_SPEED;
+  }
+  if (keys["KeyA"]) {
+    player.vx = -MOVE_SPEED;
+  }
   player.x = player.x + player.vx * dt;
   collideX();                         // １１-５
 
@@ -147,29 +153,27 @@ function updatePlayer(dt) {
   player.aim = Math.atan2(mouse.y - pcy, mouse.x + camera.x - pcx);   // y の差が先
 }
 
-// プレイヤーを描く（★ main.js の draw から呼ばれる）
-function drawPlayer() {
-  if (player.hitTimer > 0) {
-    ctx.globalAlpha = 0.4;   // 当たらない時間は、半透明で描く
+ // プレイヤーを描く（★ main.js の draw から呼ばれる）
+ function drawPlayer() {
+    if (player.hitTimer > 0) {
+      ctx.globalAlpha = 0.4;   // 当たらない時間は、半透明で描く
+    }
+    // 画像から1コマを切り出して描く（今は「走る」の段だけ）
+    const sx = player.frameIndex * FRAME_SIZE;   // 切り出す左上の x：何コマ目か
+    const sy = ANIMS[player.state].row * FRAME_SIZE;
+
+    ctx.save();                                                       // 道具の今の状態を覚えておく
+    ctx.translate(player.x + player.w / 2, player.y + player.h / 2);  // 原点をキャラの中心へ移す
+    ctx.scale(player.facing, 1);                                      // 左向き（-1）なら、左右を反対にする
+    ctx.drawImage(playerImg, sx, sy, FRAME_SIZE, FRAME_SIZE, -player.w / 2, -player.h / 2, player.w, player.h);
+    ctx.restore();
+
+    ctx.globalAlpha = 1;       // 半透明を元に戻す
+    
+    // 道具の状態を元に戻す
+    ctx.fillStyle = "#e8eeff";
+    ctx.font = "14px monospace";
   }
- // 画像から1コマを切り出して描く（今は「走る」の段だけ）
-  const sx = player.frameIndex * FRAME_SIZE;   // 切り出す左上の x：何コマ目か
-  const sy = ANIMS[player.state].row * FRAME_SIZE;
-
-  ctx.save();                                                       // 道具の今の状態を覚えておく
-  ctx.translate(player.x + player.w / 2, player.y + player.h / 2);  // 原点をキャラの中心へ移す
-  ctx.scale(player.facing, 1);                                      // 左向き（-1）なら、左右を反対にする
-  ctx.drawImage(playerImg, sx, sy, FRAME_SIZE, FRAME_SIZE, -player.w / 2, -player.h / 2, player.w, player.h);
-  ctx.restore();
-
-  ctx.globalAlpha = 1;       // 半透明を元に戻す
-  
-  // 道具の状態を元に戻す
-  ctx.fillStyle = "#e8eeff";
-  ctx.font = "14px monospace";
-  ctx.fillText("vy = " + player.vy.toFixed(0) + "   jumpsLeft = " + player.jumpsLeft + "   state = " + player.state + "   frameIndex = " + player.frameIndex + "   hp = " + player.hp, 10, 20);
-  ctx.fillText("aim = " + Math.round(player.aim * 180 / Math.PI), 10, 80);   // 照準の向き（度）（９-６）
-}   
 
 // 砲身を描く：照準の向きに回して描く（９-６）（★ main.js の draw から呼ばれる）
 function drawCannon() {

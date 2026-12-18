@@ -1,5 +1,5 @@
 // 敵：作る・入れる・動かす・描く（足すものの形）
-const MAX_ENEMIES = 30;   // 敵は、同時にこの数まで
+const MAX_ENEMIES = 300;   // 敵は、同時にこの数まで
 // ① 作る：敵を1体作って返す関数（呼ぶたびに、新しい敵が1体できる）
 function createEnemy(x, vx) {
   return { x: x, y: floor.y - 32, w: 32, h: 32, vx: vx, alive: true };
@@ -8,7 +8,7 @@ function createEnemy(x, vx) {
 // ② 入れる：敵をまとめて入れる配列（７-６で入れ直すので let）
 let enemies = [];
 let spawnTimer = 0;   // 敵を出すタイマー
-let nextSpawn = 2;    // 次の敵を出すまでの時間（秒）
+let nextSpawn = 0.5;    // 次の敵を出すまでの時間（秒）
 
 // 最初の敵を入れ直す（★ main.js の resetGame から呼ばれる）
 function resetEnemies() {
@@ -229,7 +229,4 @@ function drawEnemies() {
       enemy.h
     );
   }
-
-  ctx.fillStyle = "#e8eeff";
-  ctx.fillText("敵 = " + enemies.length, 10, 40);
 }

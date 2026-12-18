@@ -112,6 +112,10 @@ function draw() {
     drawBullets();            // １０-５
   }
   ctx.restore();                 // ここから下は、画面の位置で描く（１１-５）
+
+  // 画面に固定する文字
+  drawPlayerInfo();
+  drawEnemyBulletInfo();
  
   if (gameState === "title") {
     drawMessage("my game", "Enter かクリックで始める");
@@ -129,6 +133,36 @@ function draw() {
     drawMessage("STAGE CLEAR", "SCORE " + score + "　Enter かクリックでもう一度");   // １１-６
   }
   drawAim();
+
+  // プレイヤーの情報を画面に固定して表示
+  function drawPlayerInfo() {
+    ctx.fillStyle = "#e8eeff";
+    ctx.font = "14px monospace";
+
+    ctx.fillText(
+      "vy = " + player.vy.toFixed(0) +
+      "   jumpsLeft = " + player.jumpsLeft +
+      "   state = " + player.state +
+      "   frameIndex = " + player.frameIndex +
+      "   hp = " + player.hp,
+      10, 20
+    );
+
+    ctx.fillText(
+      "aim = " + Math.round(player.aim * 180 / Math.PI),
+      10, 80
+    );
+  }
+
+  // 敵と弾の数を画面に固定して表示
+  function drawEnemyBulletInfo() {
+    ctx.fillStyle = "#e8eeff";
+    ctx.font = "14px monospace";
+
+    ctx.fillText("敵 = " + enemies.length, 10, 40);
+    ctx.fillText("弾 = " + bullets.length, 10, 60);
+  }
+
 }
 
 let last = performance.now();

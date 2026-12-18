@@ -14,7 +14,7 @@
 
 const BULLET_SPEED = 500;     // 弾の速さ（px/秒）
 const BULLET_SIZE = 8;
-const SHOOT_TIME = 0.25;      // 次に撃てるまでの時間（秒）
+const SHOOT_TIME = 0.1;      // 次に撃てるまでの時間（秒）
 
 // 波打ちの調整用パラメータ
 const WAVE_AMP = 18;          // 波の揺れ幅（px）
@@ -69,6 +69,7 @@ function spawnSparks(x, y) {
 // ② 入れる
 let bullets = [];
 let shootTimer = 0;   // 次に撃てるまでの残り時間（タイマーの形・続ける）
+let isShooting = false; // マウスを押しているか
 
 // 最初の値（【火花】 main.js の resetGame から呼ばれる）
 function resetBullets() {
@@ -90,11 +91,22 @@ function shoot() {
   shootTimer = SHOOT_TIME;
 }
 
-// プレイ中にクリックしたら撃つ
+// マウスを押したら連射開始
 canvas.addEventListener("pointerdown", () => {
   if (gameState === "play") {
-    shoot();
+    isShooting = true;
+    shoot(); // 押した瞬間に1発撃つ
   }
+});
+
+// マウスを離したら連射停止
+window.addEventListener("pointerup", () => {
+  isShooting = false;
+});
+
+// マウス操作がキャンセルされた場合も停止
+window.addEventListener("pointercancel", () => {
+  isShooting = false;
 });
 
 //【火花】火花を動かし、寿命が切れたものを外す
@@ -111,6 +123,10 @@ function updateSparks(dt) {
 function updateBullets(dt) {
   if (shootTimer > 0) {
     shootTimer = shootTimer - dt;
+  }
+  // マウスを押している間、一定間隔で撃つ
+  if (isShooting && gameState === "play" && shootTimer <= 0) {
+    shoot();
   }
   for (const b of bullets) {
     // 経過時間を進め、進行方向への移動＋垂直方向のsin揺れで位置を更新する
@@ -165,6 +181,5 @@ function drawBullets() {
     ctx.fillRect(b.x, b.y, b.w, b.h);
   }
   drawSparks();
-  ctx.fillStyle = "#e8eeff";
-  ctx.fillText("弾 = " + bullets.length, 10, 60);
+
 }
