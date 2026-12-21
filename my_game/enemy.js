@@ -41,8 +41,8 @@ function spawnEnemies(dt) {
       let x = fromLeft ? camera.x : camera.x + canvas.width - 32;
       let vx = fromLeft ? 100 : -100;
 
-      // 5種類からランダムに選ぶ
-      const type = Math.floor(Math.random() * 5);
+      // 6種類からランダムに選ぶ
+      const type = Math.floor(Math.random() *6);
 
       if (type === 0) {
         // 通常の敵
@@ -71,8 +71,20 @@ function spawnEnemies(dt) {
         // 空中浮遊する敵
         enemy = createEnemy(x, vx);
         enemy.type = "float";
-        enemy.baseY = floor.y - 120;
+        enemy.baseY = floor.y - 250;
         enemy.floatTimer = 0;
+        enemy.y = enemy.baseY;
+
+      } else if (type === 5) {
+        // 空中を飛び続ける敵
+        enemy = createEnemy(x, vx);
+        enemy.type = "fly";
+
+        enemy.baseY = floor.y - 200;
+        enemy.floatTimer = 0;
+        enemy.flySpeed = 10 + Math.random() * 10; // 上下の速さをランダムにする
+        enemy.vy = 0;
+        enemy.vx = vx; // 横方向の速さは、出現時の向きで決める
         enemy.y = enemy.baseY;
       }
 
@@ -140,6 +152,28 @@ function updateEnemies(dt) {
         Math.sin(enemy.floatTimer * 3) * 35;
     }
 
+    // 空中を飛び続ける敵
+    if (enemy.type === "fly") {
+      enemy.floatTimer += dt;
+
+      // 上下に動き続ける
+      enemy.y = enemy.baseY +
+        Math.sin(enemy.floatTimer * enemy.flySpeed) * 50;
+
+      // 横方向にも移動する
+      enemy.x += enemy.vx * dt;
+
+      // 画面端で反転
+      if (enemy.x < 0) {
+        enemy.x = 0;
+        enemy.vx = Math.abs(enemy.vx);
+      }
+
+      if (enemy.x + enemy.w > STAGE_W) {
+        enemy.x = STAGE_W - enemy.w;
+        enemy.vx = -Math.abs(enemy.vx);
+      }
+    }
 
 
     if (canMove) {                    // ★ 変更：動けるときだけ横移動と跳ね返りをする
@@ -211,7 +245,9 @@ function drawEnemies() {
     } else if (enemy.type === "float") {
 
       ctx.fillStyle = "#51cf66";
+    }else if (enemy.type === "fly") {
 
+      ctx.fillStyle = "#5d00ff";
     } else {
 
       ctx.fillStyle = "#ff6b6b";
